@@ -155,8 +155,8 @@ def local_file(email_login=False, forest=True):
         body = file.read_bytes()
         if email_login and file.name == "config.js":
             body = body.replace(b"ENABLE_EMAIL: false", b"ENABLE_EMAIL: true")
-        if forest and file.name == "config.js":
-            body = body.replace(b"ENABLE_FOREST: false", b"ENABLE_FOREST: true")
+        if file.name == "config.js":  # test both settings whatever the shipped value is
+            body = re.sub(rb"ENABLE_FOREST: (true|false)", b"ENABLE_FOREST: " + (b"true" if forest else b"false"), body)
         route.fulfill(content_type=TYPES.get(file.suffix, "application/octet-stream") + "; charset=utf-8",
                       body=body)
     return handler

@@ -1,0 +1,8 @@
+{
+  "name": "wish-tree",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/og": "0.8.6"
+  }
+}

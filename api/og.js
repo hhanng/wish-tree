@@ -1,0 +1,57 @@
+// GET /api/og?t=<slug> → 1200×630 PNG link-preview card: "The tree of <owner name>".
+// The name is looked up from the slug, so nobody can make the site render arbitrary text.
+import { ImageResponse } from '@vercel/og';
+import { readSlug, findTree } from './_tree.js';
+
+export const config = { runtime: 'edge' };
+
+// Each file is the Latin, Latin Extended and Vietnamese subsets merged into one font,
+// so names like "Nguyễn" shape cleanly instead of switching fonts mid-word.
+const FONT_FILES = [
+  ['Cormorant', 600, 'normal', 'cormorant-600.woff'],
+  ['Cormorant', 500, 'italic', 'cormorant-500-italic.woff'],
+  ['Inter', 400, 'normal', 'inter-400.woff'],
+];
+
+export default async function handler(req) {
+  const url = new URL(req.url);
+  const tree = await findTree(readSlug(url));
+  if (!tree) return Response.redirect(new URL('/assets/og-image.png', url), 302);
+
+  const fonts = await Promise.all(FONT_FILES.map(async ([name, weight, style, file]) => ({
+    name, weight, style,
+    data: await fetch(new URL(`/assets/fonts/${file}`, url)).then((r) => r.arrayBuffer()),
+  })));
+
+  const name = tree.owner_name.trim();
+  const size = name.length <= 10 ? 84 : name.length <= 18 ? 68 : name.length <= 28 ? 54 : 44;
+
+  return new ImageResponse(
+    {
+      type: 'div',
+      props: {
+        style: { width: 1200, height: 630, display: 'flex', position: 'relative' },
+        children: [
+          { type: 'img', props: { src: new URL('/assets/og-base.png', url).href, width: 1200, height: 630, style: { position: 'absolute', top: 0, left: 0 } } },
+          {
+            type: 'div',
+            props: {
+              style: { position: 'absolute', left: 408, top: 0, height: 630, width: 740, display: 'flex', flexDirection: 'column', justifyContent: 'center' },
+              children: [
+                { type: 'div', props: { style: { fontFamily: 'Cormorant', fontStyle: 'italic', fontWeight: 500, fontSize: 26, color: '#e8b64c' }, children: 'The tree of' } },
+                { type: 'div', props: { style: { fontFamily: 'Cormorant', fontWeight: 600, fontSize: size, color: '#f6f0e4', lineHeight: 1.1, marginTop: 4 }, children: name } },
+                { type: 'div', props: { style: { fontFamily: 'Inter', fontSize: 18, color: '#c9cbe3', marginTop: 14 }, children: 'Wishes stay sealed until opening day.' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      width: 1200,
+      height: 630,
+      fonts,
+      headers: { 'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' },
+    },
+  );
+}

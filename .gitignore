@@ -6,3 +6,4 @@ __pycache__/
 # third-party art, local only
 reference/*.png
 .vercel
+node_modules/

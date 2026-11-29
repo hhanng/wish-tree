@@ -13,15 +13,25 @@ const FONT_FILES = [
   ['Inter', 400, 'normal', 'inter-400.woff'],
 ];
 
+const load = (u) => fetch(u).then((r) => r.arrayBuffer());
+const FONT_DATA = {
+  'cormorant-600.woff': load(new URL('../assets/fonts/cormorant-600.woff', import.meta.url)),
+  'cormorant-500-italic.woff': load(new URL('../assets/fonts/cormorant-500-italic.woff', import.meta.url)),
+  'inter-400.woff': load(new URL('../assets/fonts/inter-400.woff', import.meta.url)),
+};
+const BASE_IMAGE = load(new URL('../assets/og-base.png', import.meta.url));
+
 export default async function handler(req) {
   const url = new URL(req.url);
   const tree = await findTree(readSlug(url));
   if (!tree) return Response.redirect(new URL('/assets/og-image.png', url), 302);
 
-  const fonts = await Promise.all(FONT_FILES.map(async ([name, weight, style, file]) => ({
-    name, weight, style,
-    data: await fetch(new URL(`/assets/fonts/${file}`, url)).then((r) => r.arrayBuffer()),
-  })));
+  // Bundled with the function (import.meta.url), not fetched from the site, so it also works
+  // on password-protected preview deployments.
+  const [fonts, base] = await Promise.all([
+    Promise.all(FONT_FILES.map(async ([name, weight, style, file]) => ({ name, weight, style, data: await FONT_DATA[file] }))),
+    BASE_IMAGE,
+  ]);
 
   const name = tree.owner_name.trim();
   const size = name.length <= 10 ? 84 : name.length <= 18 ? 68 : name.length <= 28 ? 54 : 44;
@@ -32,7 +42,7 @@ export default async function handler(req) {
       props: {
         style: { width: 1200, height: 630, display: 'flex', position: 'relative' },
         children: [
-          { type: 'img', props: { src: new URL('/assets/og-base.png', url).href, width: 1200, height: 630, style: { position: 'absolute', top: 0, left: 0 } } },
+          { type: 'img', props: { src: base, width: 1200, height: 630, style: { position: 'absolute', top: 0, left: 0 } } },
           {
             type: 'div',
             props: {
@@ -51,7 +61,7 @@ export default async function handler(req) {
       width: 1200,
       height: 630,
       fonts,
-      headers: { 'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' },
+      headers: { 'cache-control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' },
     },
   );
 }

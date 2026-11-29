@@ -333,8 +333,6 @@ with sync_playwright() as p:
     page = open_page(browser, fake, query="?view=forest")
     expect(page.locator("#forest-count")).to_have_text("41 trees planted")
     expect(page.locator("#forest-trees .pine")).to_have_count(41)
-    expect(page.locator("#forest-list a")).to_have_count(41)
-    expect(page.locator("#forest-list span", has_text=XSS)).to_have_count(1)
     expect(page.locator("#view-forest img")).to_have_count(0)
     page.locator("#forest-trees .pine").first.hover()
     expect(page.locator("#forest-tip")).to_be_visible()
@@ -344,7 +342,6 @@ with sync_playwright() as p:
     fake.push_tree({"id": "t9", "slug": "brand-new", "owner_name": "Newcomer", "in_forest": True})
     expect(page.locator("#forest-trees .pine")).to_have_count(42)
     expect(page.locator("#forest-count")).to_have_text("42 trees planted")
-    expect(page.locator("#forest-list li").first).to_contain_text("Newcomer")
     fake.push_tree({"id": "t10", "slug": "shy-one", "owner_name": "Shy", "in_forest": False})
     expect(page.locator("#forest-count")).to_have_text("43 trees planted")
     expect(page.locator("#forest-trees .pine")).to_have_count(42)
@@ -357,7 +354,6 @@ with sync_playwright() as p:
     expect(page.locator("#forest-count")).to_have_text("44 trees planted")
     expect(page.locator("#forest-trees .pine.mine")).to_have_count(1)
     assert page.locator("#forest-trees .pine.mine").get_attribute("data-slug") == "demo"
-    expect(page.locator("#forest-list a.mine")).to_have_count(1)
     shot(page, "forest-mine-desktop")
     done(page, "your own tree glows in the forest")
 

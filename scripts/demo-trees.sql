@@ -17,10 +17,45 @@ t as (
   select u.id, 'demo-' || names.n, names.name, '2026-12-25 06:00:00+00', now() - (16 - names.n || ' hours')::interval
   from u join names on u.email = 'demo-' || names.n || '@wishtree.invalid'
   returning id, slug)
-insert into public.wishes (tree_id, message, ornament, circle)
-select t.id, 'Demo wish ' || g, (array['bow','bauble-red','bauble-green','star','bell','wreath','candle','holly','candycane','snowflake','stocking','gift'])[1 + floor(random()*12)::int], 'friends'
+insert into public.wishes (tree_id, message, ornament, circle, display_name)
+-- Strangers' circle (what visitors arriving from the forest see via ?from=forest)
+select t.id,
+       'Demo wish ' || g,
+       (array['bow','bauble-red','bauble-green','star','bell','wreath','candle','holly','candycane','snowflake','stocking','gift'])[1 + floor(random()*12)::int],
+       'strangers',
+       null
 from t, generate_series(1, 14) g
-where g <= (abs(hashtext(t.slug)) % 15);
+where g <= (1 + abs(hashtext(t.slug || '-strangers')) % 14)
+union all
+-- Friends' circle (what visitors see via direct tree link)
+select t.id,
+       'Demo wish ' || g,
+       (array['bow','bauble-red','bauble-green','star','bell','wreath','candle','holly','candycane','snowflake','stocking','gift'])[1 + floor(random()*12)::int],
+       'friends',
+       (array['Alex', 'Sam', 'Taylor', 'Jordan', 'Morgan', 'Casey', 'Robin', 'Riley', 'Avery', 'Jamie'])[1 + floor(random()*10)::int]
+from t, generate_series(1, 14) g
+where g <= (1 + abs(hashtext(t.slug || '-friends')) % 10);
+
+-- RE-GENERATE WISHES ON EXISTING DEMO TREES ---------------------------------
+-- If you already have the 15 demo trees and just want to populate random wishes:
+-- delete from public.wishes where tree_id in (select id from public.trees where slug like 'demo-%');
+-- insert into public.wishes (tree_id, message, ornament, circle, display_name)
+-- select t.id,
+--        'Demo wish ' || g,
+--        (array['bow','bauble-red','bauble-green','star','bell','wreath','candle','holly','candycane','snowflake','stocking','gift'])[1 + floor(random()*12)::int],
+--        'strangers',
+--        null
+-- from public.trees t, generate_series(1, 14) g
+-- where t.slug like 'demo-%' and g <= (1 + abs(hashtext(t.slug || '-strangers')) % 14)
+-- union all
+-- select t.id,
+--        'Demo wish ' || g,
+--        (array['bow','bauble-red','bauble-green','star','bell','wreath','candle','holly','candycane','snowflake','stocking','gift'])[1 + floor(random()*12)::int],
+--        'friends',
+--        (array['Alex', 'Sam', 'Taylor', 'Jordan', 'Morgan', 'Casey', 'Robin', 'Riley', 'Avery', 'Jamie'])[1 + floor(random()*10)::int]
+-- from public.trees t, generate_series(1, 14) g
+-- where t.slug like 'demo-%' and g <= (1 + abs(hashtext(t.slug || '-friends')) % 10);
 
 -- REMOVE all demo trees (their wishes go with them) -------------------------
 -- delete from auth.users where email like 'demo-%@wishtree.invalid';
+

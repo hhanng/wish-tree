@@ -298,14 +298,6 @@ body:has(dialog[open]) { overflow: hidden; }
   white-space: nowrap; font-size: 0.82rem; color: var(--mist); text-align: center;
 }
 .forest-tip b { display: block; color: var(--snow); font: 600 1rem var(--serif); }
-.forest-list-title { font-size: 1.4rem; text-align: center; margin-top: 32px; }
-.forest-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-height: 320px; overflow-y: auto; }
-.forest-list a {
-  display: inline-flex; align-items: baseline; gap: 8px; min-height: 40px; padding: 8px 14px;
-  border-radius: 999px; background: var(--glass); border: 1px solid var(--line); color: var(--snow); text-decoration: none;
-}
-.forest-list a:hover { background: rgba(255, 255, 255, 0.12); }
-.forest-list small { color: var(--mist); }
 @media (prefers-reduced-motion: reduce) { .pine g { transition: none; } }
 .field-group { display: flex; flex-direction: column; }
 .circles { padding-bottom: 0; }
@@ -322,7 +314,6 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .pine.mine g { opacity: 1; filter: drop-shadow(0 0 10px rgba(236, 189, 98, 0.95)) drop-shadow(0 0 22px rgba(236, 189, 98, 0.55)); animation: glow 2.4s ease-in-out infinite; }
 @keyframes glow { 50% { filter: drop-shadow(0 0 4px rgba(236, 189, 98, 0.6)) drop-shadow(0 0 12px rgba(236, 189, 98, 0.3)); } }
-.forest-list a.mine { border-color: var(--gold); box-shadow: 0 0 12px rgba(236, 189, 98, 0.45); }
 .pine.grow g { animation: grow 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
 @keyframes grow { from { transform: scale(0, 0.1); opacity: 0; } }
 .switch { display: flex; align-items: center; gap: 12px; margin-top: 18px; cursor: pointer; font-size: 0.95rem; }

@@ -928,17 +928,6 @@ function plantPine(tree, spot, scale, { grow = false, mine = false } = {}) {
   }
 }
 
-function listTree(tree, { first = false, mine = false } = {}) {
-  const list = $('forest-list');
-  const li = document.createElement('li'), a = document.createElement('a');
-  a.href = `?t=${encodeURIComponent(tree.slug)}&from=forest`;
-  if (mine) a.classList.add('mine');
-  a.append(Object.assign(document.createElement('span'), { textContent: tree.owner_name }), Object.assign(document.createElement('small'), { textContent: countText(tree.wishes) }));
-  li.append(a);
-  if (first) list.prepend(li); else list.append(li);
-  $('forest-list-wrap').hidden = false;
-}
-
 function showTotal(total) {
   setText($('forest-count'), total === 0 ? 'forest_zero' : total === 1 ? 'forest_one' : 'forest_many', { n: total.toLocaleString('en') });
 }
@@ -964,7 +953,6 @@ async function forestView() {
   const spots = forestSpots(trees.length);
   const scale = Math.max(0.5, Math.min(1.8, 4.5 / Math.sqrt(Math.max(trees.length, 1))));
   trees.forEach((tree, i) => plantPine(tree, spots[i], scale, { mine: tree.slug === mySlug }));
-  [...trees].reverse().forEach((tree) => listTree(tree, { mine: tree.slug === mySlug }));
 
   // A tree planted while someone is looking grows in on the spot.
   db.channel('forest')
@@ -976,7 +964,6 @@ async function forestView() {
       const tree = { slug: row.slug, owner_name: row.owner_name, wishes: 0 };
       trees.push(tree);
       plantPine(tree, forestSpots(trees.length)[trees.length - 1], scale, { grow: true });
-      listTree(tree, { first: true });
     })
     .subscribe();
 }

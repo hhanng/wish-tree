@@ -16,10 +16,11 @@ const FONT_FILES = [
 const load = (u) => fetch(u).then((r) => r.arrayBuffer());
 const FONT_DATA = {
   'cormorant-600.woff': load(new URL('../assets/fonts/cormorant-600.woff', import.meta.url)),
+  // The two fonts below are cut down to the fixed lines they draw, to stay under the 1 MB edge limit.
   'cormorant-500-italic.woff': load(new URL('../assets/fonts/cormorant-500-italic.woff', import.meta.url)),
   'inter-400.woff': load(new URL('../assets/fonts/inter-400.woff', import.meta.url)),
 };
-const BASE_IMAGE = load(new URL('../assets/og-base.png', import.meta.url));
+const BASE_IMAGE = load(new URL('../assets/og-base.jpg', import.meta.url));
 
 export default async function handler(req) {
   const url = new URL(req.url);

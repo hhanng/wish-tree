@@ -311,9 +311,10 @@ body:has(#view-forest:not([hidden])) main {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  width: min(100%, 1200px);
-  padding: 0 16px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
 }
 
 #view-forest {
@@ -323,13 +324,12 @@ body:has(#view-forest:not([hidden])) main {
   min-height: 0;
   width: 100%;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  justify-content: space-between;
 }
 #view-forest .tree-head {
   flex: none;
   text-align: center;
-  padding: 0;
+  padding: 8px 16px 0;
   margin: 0;
 }
 #view-forest .tree-head .kicker {
@@ -365,22 +365,21 @@ body:has(#view-forest:not([hidden])) main {
 }
 
 .forest-wrap {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   position: relative;
+  overflow: hidden;
   width: 100%;
   margin: 0;
 }
 #forest {
   display: block;
   width: 100%;
-  height: auto;
-  max-width: min(100%, calc((100dvh - 200px) * 2));
-  max-height: calc(100dvh - 200px);
-  aspect-ratio: 1000 / 500;
+  height: 100%;
+  max-height: calc(100dvh - 170px);
 }
 .pine { cursor: pointer; outline: none; }
 .pine g { transition: transform 0.25s ease, filter 0.25s ease; transform-box: fill-box; transform-origin: 50% 100%; }

@@ -841,12 +841,12 @@ const countText = (n) => t(n === 0 ? 'count_zero' : n === 1 ? 'count_one' : 'cou
 // Spots spread over the hills, back (small) to front (big). Same layout on every load.
 function forestSpots(n) {
   const rand = seeded(1225), spots = [];
-  const minGap = Math.max(20, 260 / Math.sqrt(Math.max(n, 1)));
+  const minGap = Math.max(15, 260 / Math.sqrt(Math.max(n, 1)));
   for (let i = 0; i < n; i++) {
     let best = null;
     for (let tries = 0; tries < 24; tries++) {
       const depth = rand(); // 0 = far, 1 = near
-      const c = { x: 40 + rand() * 920, depth };
+      const c = { x: 20 + rand() * 960, depth };
       c.y = 250 + depth * 300 + Math.sin(c.x / 140) * 12;
       const gap = Math.min(...spots.map((o) => Math.hypot(o.x - c.x, (o.y - c.y) * 1.6)), Infinity);
       if (!best || gap > best.gap) best = { ...c, gap };

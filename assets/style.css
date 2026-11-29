@@ -285,9 +285,64 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* ---------- forest ---------- */
 
-.forest-count { font: 600 1.35rem var(--serif); color: var(--gold); margin: 0; }
-.forest-wrap { position: relative; margin: 18px -16px 0; }
-#forest { display: block; width: 100%; height: auto; }
+body:has(#view-forest:not([hidden])) {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+body:has(#view-forest:not([hidden])) .topbar {
+  flex: none;
+}
+body:has(#view-forest:not([hidden])) .legal {
+  flex: none;
+  padding: 8px 16px max(10px, env(safe-area-inset-bottom));
+}
+body:has(#view-forest:not([hidden])) main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1200px);
+  padding: 0 16px;
+  margin: 0 auto;
+}
+
+#view-forest {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+#view-forest .tree-head {
+  flex: none;
+  text-align: center;
+  padding: 4px 0 6px;
+}
+#view-forest .tree-head .kicker { margin: 0 0 2px; }
+#view-forest .tree-head h1 { font-size: clamp(1.8rem, 4.5vw, 2.7rem); margin: 0 0 4px; }
+.forest-count { font: 600 1.25rem var(--serif); color: var(--gold); margin: 0; }
+
+.forest-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  margin: 0;
+}
+#forest {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: min(100%, calc((100dvh - 170px) * 2));
+  max-height: calc(100dvh - 170px);
+  aspect-ratio: 1000 / 500;
+}
 .pine { cursor: pointer; outline: none; }
 .pine g { transition: transform 0.25s ease, filter 0.25s ease; transform-box: fill-box; transform-origin: 50% 100%; }
 .pine:hover g, .pine:focus-visible g { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(236, 189, 98, 0.7)); opacity: 1; }

@@ -2,18 +2,15 @@
 -- Every demo account uses an @wishtree.invalid email and every demo tree a demo-N slug,
 -- so the REMOVE block below deletes exactly these and nothing else.
 
--- Demo trees for designing the forest. Run in the Supabase SQL editor.
--- Every demo account uses an @wishtree.invalid email and every demo tree a demo-N slug,
--- so the REMOVE block below deletes exactly these and nothing else.
-
 -- ADD 35 demo trees with sealed wishes --------------------------------------
 with names(n, name) as (values
-  (1,'Minh Anh'),(2,'Linh'),(3,'Bảo Ngọc'),(4,'Jasmine'),(5,'Khoa'),(6,'Mai Phương'),(7,'Ethan'),(8,'Thảo Vy'),
-  (9,'Quân'),(10,'Sophia'),(11,'Gia Huy'),(12,'Trâm'),(13,'Daniel'),(14,'Ngọc Hân'),(15,'Tuấn Kiệt'),
-  (16,'Khánh Linh'),(17,'Hải Đăng'),(18,'Yến Nhi'),(19,'Hoàng Long'),(20,'Thanh Hằng'),
-  (21,'Lucas'),(22,'Emma'),(23,'Liam'),(24,'Olivia'),(25,'Noah'),
-  (26,'Ava'),(27,'William'),(28,'Isabella'),(29,'James'),(30,'Mia'),
-  (31,'Benjamin'),(32,'Charlotte'),(33,'Henry'),(34,'Amelia'),(35,'Alexander')),
+  (1,'minh anh ˙ᵕ˙'),(2,'linh cutee 🎀'),(3,'bảo ngọc ⋆.˚'),(4,'jas.mine 🍓'),(5,'khoa.mp3 🎧'),
+  (6,'mai phương ☁️'),(7,'ethan ⋆｡°✩'),(8,'thảo vyy ૮₍ ˶•⤙•˶ ₎ა'),(9,'quan.exe ★'),(10,'sophia 🫧'),
+  (11,'gia huyy 🧸'),(12,'trammie ˚୨୧⋆'),(13,'daniel 🧃'),(14,'ngọc hân ₊˚⊹'),(15,'tuấn kiệt ೀ'),
+  (16,'khánh linh 🍰'),(17,'hải đăng 🌙'),(18,'yến nhi 🧋'),(19,'hoàng long ☕'),(20,'thanh hằng 🌷'),
+  (21,'lucass 🛹'),(22,'emmaa 🍒'),(23,'liam.wav 💿'),(24,'olivia 🪐'),(25,'noah 🫧'),
+  (26,'ava.zip 🪩'),(27,'williams 🎮'),(28,'bellla ໒꒰ྀི´ ˘ ` ꒱ྀིა'),(29,'jamesy 🌿'),(30,'mia ૮꒰ ˶• ༝ •˶꒱ა'),
+  (31,'benji 🪐'),(32,'charlotte 🕊️'),(33,'henryy 🎲'),(34,'amelia 🥐'),(35,'alexander ★')),
 u as (
   insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   select gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
@@ -44,13 +41,23 @@ select t.id,
 from t, generate_series(1, 14) g
 where g <= (2 + abs(hashtext(t.slug || '-friends')) % 8);
 
--- ADD ONLY THE 20 NEW TREES (demo-16 to demo-35) ----------------------------
--- Run this if you already have demo-1 through demo-15:
+-- UPDATE EXISTING DEMO 1-15 NAMES TO GEN Z VIBES -----------------------------
+-- update public.trees set owner_name = v.name
+-- from (values
+--   ('demo-1','minh anh ˙ᵕ˙'),('demo-2','linh cutee 🎀'),('demo-3','bảo ngọc ⋆.˚'),
+--   ('demo-4','jas.mine 🍓'),('demo-5','khoa.mp3 🎧'),('demo-6','mai phương ☁️'),
+--   ('demo-7','ethan ⋆｡°✩'),('demo-8','thảo vyy ૮₍ ˶•⤙•˶ ₎ა'),('demo-9','quan.exe ★'),
+--   ('demo-10','sophia 🫧'),('demo-11','gia huyy 🧸'),('demo-12','trammie ˚୨୧⋆'),
+--   ('demo-13','daniel 🧃'),('demo-14','ngọc hân ₊˚⊹'),('demo-15','tuấn kiệt ೀ')
+-- ) as v(slug, name)
+-- where trees.slug = v.slug;
+
+-- ADD ONLY THE 20 NEW TREES (demo-16 to demo-35) WITH GEN Z NAMES -----------
 -- with names(n, name) as (values
---   (16,'Khánh Linh'),(17,'Hải Đăng'),(18,'Yến Nhi'),(19,'Hoàng Long'),(20,'Thanh Hằng'),
---   (21,'Lucas'),(22,'Emma'),(23,'Liam'),(24,'Olivia'),(25,'Noah'),
---   (26,'Ava'),(27,'William'),(28,'Isabella'),(29,'James'),(30,'Mia'),
---   (31,'Benjamin'),(32,'Charlotte'),(33,'Henry'),(34,'Amelia'),(35,'Alexander')),
+--   (16,'khánh linh 🍰'),(17,'hải đăng 🌙'),(18,'yến nhi 🧋'),(19,'hoàng long ☕'),(20,'thanh hằng 🌷'),
+--   (21,'lucass 🛹'),(22,'emmaa 🍒'),(23,'liam.wav 💿'),(24,'olivia 🪐'),(25,'noah 🫧'),
+--   (26,'ava.zip 🪩'),(27,'williams 🎮'),(28,'bellla ໒꒰ྀི´ ˘ ` ꒱ྀིა'),(29,'jamesy 🌿'),(30,'mia ૮꒰ ˶• ༝ •˶꒱ა'),
+--   (31,'benji 🪐'),(32,'charlotte 🕊️'),(33,'henryy 🎲'),(34,'amelia 🥐'),(35,'alexander ★')),
 -- u as (
 --   insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 --   select gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
@@ -81,5 +88,6 @@ where g <= (2 + abs(hashtext(t.slug || '-friends')) % 8);
 
 -- REMOVE all demo trees (their wishes go with them) -------------------------
 -- delete from auth.users where email like 'demo-%@wishtree.invalid';
+
 
 

@@ -1,7 +1,6 @@
 // Serves index.html for /?t=<slug> with that tree's name in the link-preview tags,
 // so a shared link shows "The tree of <owner>" instead of the featured tree.
-// vercel.json routes "/" here only when ?t= is present (a "routes" entry, which runs before the
-// static index.html would match; a "rewrites" entry does not). Everything else stays static.
+// middleware.js sends "/" here only when ?t= is present; everything else stays static.
 import { readSlug, findTree, escapeHtml } from './_tree.js';
 
 export const config = { runtime: 'edge' };

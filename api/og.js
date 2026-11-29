@@ -1,9 +1,10 @@
 // GET /api/og?t=<slug> → 1200×630 PNG link-preview card: "The tree of <owner name>".
 // The name is looked up from the slug, so nobody can make the site render arbitrary text.
+import { readFile } from 'node:fs/promises';
 import { ImageResponse } from '@vercel/og';
 import { readSlug, findTree } from './_tree.js';
 
-export const config = { runtime: 'edge' };
+// Node.js runtime: the edge runtime refuses to compile @vercel/og's WebAssembly outside Next.js.
 
 // Each file is the Latin, Latin Extended and Vietnamese subsets merged into one font,
 // so names like "Nguyễn" shape cleanly instead of switching fonts mid-word.
@@ -13,7 +14,7 @@ const FONT_FILES = [
   ['Inter', 400, 'normal', 'inter-400.woff'],
 ];
 
-const load = (u) => fetch(u).then((r) => r.arrayBuffer());
+const load = (u) => readFile(u).then((b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 const FONT_DATA = {
   'cormorant-600.woff': load(new URL('../assets/fonts/cormorant-600.woff', import.meta.url)),
   // The two fonts below are cut down to the fixed lines they draw, to stay under the 1 MB edge limit.
@@ -22,13 +23,12 @@ const FONT_DATA = {
 };
 const BASE_IMAGE = load(new URL('../assets/og-base.jpg', import.meta.url));
 
-export default async function handler(req) {
+export async function GET(req) {
   const url = new URL(req.url);
   const tree = await findTree(readSlug(url));
   if (!tree) return Response.redirect(new URL('/assets/og-image.png', url), 302);
 
-  // Bundled with the function (import.meta.url), not fetched from the site, so it also works
-  // on password-protected preview deployments.
+  // Read from the function bundle (see includeFiles in vercel.json), not fetched from the site.
   const [fonts, base] = await Promise.all([
     Promise.all(FONT_FILES.map(async ([name, weight, style, file]) => ({ name, weight, style, data: await FONT_DATA[file] }))),
     BASE_IMAGE,

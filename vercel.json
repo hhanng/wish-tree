@@ -1,5 +1,5 @@
 {
-  "routes": [
-    { "src": "/", "has": [{ "type": "query", "key": "t" }], "dest": "/api/page" }
-  ]
+  "functions": {
+    "api/og.js": { "includeFiles": "assets/{og-base.jpg,fonts/*.woff}" }
+  }
 }

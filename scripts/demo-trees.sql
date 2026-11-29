@@ -1,9 +1,14 @@
 -- Demo trees for designing the forest. Run in the Supabase SQL editor.
--- Every demo account uses an @wishtree.invalid email and every demo tree a demo-N slug,
--- so the REMOVE block below deletes exactly these and nothing else.
+-- Every demo account uses an @wishtree.invalid email, so the REMOVE block below deletes
+-- exactly these and nothing else.
 
--- Live forest (Nov 2026): demo-1..15 plus demo-16..25 (Khánh Linh, Hải Đăng, Yến Nhi, Hoàng Long,
--- Thanh Hằng, Lucas, Emma, Olivia, Phúc An, Chloe), added with the same shape as below.
+-- Live forest (Nov 2026): 25 demo trees, renamed to look like names people type themselves.
+-- Slugs no longer start with demo-; the REMOVE block finds them by their @wishtree.invalid email.
+-- minh anhh/minhanhh, linhh/linhhh, Bảo Ngọc/baongoc, jas/jasss, khoa nguyen/khoanguyen,
+-- mai phuong/maiphuong, Ethan T/ethant, vyy/vyyy, qu4n/qu4n, soph/sophh, huy gia/giahuy,
+-- tram anh/tramanh, danny/dannyy, ngoc han/ngochan, kietdz/kietdz, Khánh Linh/khanhlinh,
+-- dangg ne/dangg-ne, nhii/nhii, long tran/longtran, hangg/hangg, lucas/lucas-ng, bé bơ/be-bo,
+-- liv/livvv, an phuc/anphuc, chloe ng/chloe-ng
 
 -- ADD 35 demo trees with sealed wishes --------------------------------------
 with names(n, name) as (values

@@ -838,15 +838,18 @@ function hashSlug(str) {
 }
 const countText = (n) => t(n === 0 ? 'count_zero' : n === 1 ? 'count_one' : 'count_many', { n });
 
-// Spots spread over the hills, back (small) to front (big). Same layout on every load.
-function forestSpots(n) {
+// Spots spread over the hills, back (small) to front (big). Same layout on every load for a given width.
+// The scene is as wide as the screen's shape allows (forestFrame), so a phone in
+// portrait gets a narrow scene with every tree in view instead of a crop of the middle of a wide one.
+function forestSpots(n, width = 1000) {
   const rand = seeded(1225), spots = [];
-  const minGap = Math.max(15, 260 / Math.sqrt(Math.max(n, 1)));
+  const minGap = Math.max(15, 260 / Math.sqrt(Math.max(n, 1))) * Math.sqrt(width / 1000);
+  const pad = width >= 1000 ? 20 : 12 + width * 0.03;
   for (let i = 0; i < n; i++) {
     let best = null;
     for (let tries = 0; tries < 24; tries++) {
       const depth = rand(); // 0 = far, 1 = near
-      const c = { x: 20 + rand() * 960, depth };
+      const c = { x: pad + rand() * (width - pad * 2), depth };
       c.y = 250 + depth * 300 + Math.sin(c.x / 140) * 12;
       const gap = Math.min(...spots.map((o) => Math.hypot(o.x - c.x, (o.y - c.y) * 1.6)), Infinity);
       if (!best || gap > best.gap) best = { ...c, gap };
@@ -856,6 +859,21 @@ function forestSpots(n) {
   }
   return spots;
 }
+
+// The scene's box in viewBox units for the forest's box on screen: { top, width }, always reaching
+// down to y = 590. Desktop keeps the original 0 90 1000 500. Portrait trims sky so the trees get bigger.
+function forestFrame() {
+  const box = $('forest').getBoundingClientRect();
+  if (!box.width || !box.height) return { top: 90, width: 1000 };
+  const aspect = box.width / box.height;
+  if (500 * aspect < 1000) { // portrait and narrow windows
+    const top = aspect < 1 ? 160 : 90;
+    return { top, width: Math.max(240, Math.round((590 - top) * aspect)) };
+  }
+  return { top: 90, width: 500 * aspect > 1200 ? Math.min(3200, Math.round(500 * aspect)) : 1000 }; // very wide: phone on its side
+}
+
+const forestScale = (n, width) => Math.max(0.3, Math.min(1.8, (4.5 * Math.sqrt(width / 1000)) / Math.sqrt(Math.max(n, 1))));
 
 function pine(tree, spot, scale) {
   const rand = seeded(hashSlug(tree.slug));
@@ -896,8 +914,22 @@ function pine(tree, spot, scale) {
   return a;
 }
 
+// Phones have no hover: the first tap on a pine shows its name, a second tap on the same pine opens it.
+let lastPointer = 'mouse';
+addEventListener('pointerdown', (e) => {
+  lastPointer = e.pointerType;
+  const tip = $('forest-tip');
+  if (tip && !tip.hidden && !e.target.closest?.('.pine')) hideTip();
+}, true);
+function hideTip() {
+  const tip = $('forest-tip');
+  tip.hidden = true;
+  delete tip.dataset.slug;
+  document.querySelectorAll('.pine.picked').forEach((el) => el.classList.remove('picked'));
+}
+
 // One pine on the hills, linked to its tree. Kept in back-to-front order so near trees overlap far ones.
-function plantPine(tree, spot, scale, { grow = false, mine = false } = {}) {
+function plantPine(tree, spot, scale, { grow = false, mine = false, width = 1000 } = {}) {
   const group = $('forest-trees'), tip = $('forest-tip'), wrap = $('forest-wrap');
   const el = pine(tree, spot, scale * (0.55 + spot.depth * 0.6));
   el.dataset.y = spot.y;
@@ -906,25 +938,40 @@ function plantPine(tree, spot, scale, { grow = false, mine = false } = {}) {
   if (grow && !reducedMotion.matches) el.classList.add('grow');
   const showTip = () => {
     tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: tree.owner_name }), document.createTextNode(countText(tree.wishes)));
-    const box = el.getBoundingClientRect(), outer = wrap.getBoundingClientRect();
-    tip.style.left = `${box.left + box.width / 2 - outer.left}px`;
-    tip.style.top = `${box.top - outer.top}px`;
+    hideTip();
+    tip.dataset.slug = tree.slug;
     tip.hidden = false;
+    if (lastPointer === 'touch') el.classList.add('picked');
+    const box = el.querySelector('g').getBoundingClientRect(), outer = wrap.getBoundingClientRect();
+    const half = tip.offsetWidth / 2 + 6; // keep the label inside the screen near the edges
+    const left = Math.min(Math.max(box.left + box.width / 2 - outer.left, half), outer.width - half);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${Math.max(box.top - outer.top, tip.offsetHeight + 8)}px`;
   };
-  el.addEventListener('mouseenter', showTip);
-  el.addEventListener('focus', showTip);
-  el.addEventListener('mouseleave', () => { tip.hidden = true; });
-  el.addEventListener('blur', () => { tip.hidden = true; });
+  el.addEventListener('mouseenter', () => { if (lastPointer === 'mouse') showTip(); });
+  el.addEventListener('focus', () => { if (lastPointer !== 'touch') showTip(); });
+  el.addEventListener('mouseleave', () => { if (lastPointer === 'mouse') hideTip(); });
+  el.addEventListener('blur', hideTip);
+  el.addEventListener('click', (e) => {
+    if (lastPointer === 'mouse' || tip.dataset.slug === tree.slug) return;
+    e.preventDefault();
+    showTip();
+  });
   const before = [...group.children].find((c) => Number(c.dataset.y) > spot.y);
   group.insertBefore(el, before || null);
   if (mine) {
     const box = el.getBBox();
+    const size = Math.round(30 * Math.max(0.55, Math.min(1, Math.sqrt(width / 1000))));
     const label = document.createElementNS(SVG_NS, 'text');
     label.setAttribute('x', (box.x + box.width / 2).toFixed(1));
-    label.setAttribute('y', (box.y - 12).toFixed(1));
+    label.setAttribute('y', (box.y - size * 0.4).toFixed(1));
     label.setAttribute('class', 'mine-label');
+    label.style.fontSize = `${size}px`;
     label.textContent = t('forest_you');
     el.append(label);
+    const lb = label.getBBox(), margin = 6; // never cut off at the sides
+    if (lb.x < margin) label.setAttribute('x', (box.x + box.width / 2 + margin - lb.x).toFixed(1));
+    else if (lb.x + lb.width > width - margin) label.setAttribute('x', (box.x + box.width / 2 - (lb.x + lb.width - width + margin)).toFixed(1));
   }
 }
 
@@ -950,9 +997,25 @@ async function forestView() {
   status.hidden = true;
   showTotal(count);
 
-  const spots = forestSpots(trees.length);
-  const scale = Math.max(0.5, Math.min(1.8, 4.5 / Math.sqrt(Math.max(trees.length, 1))));
-  trees.forEach((tree, i) => plantPine(tree, spots[i], scale, { mine: tree.slug === mySlug }));
+  // Lay the forest out for the screen's shape, and again when it rotates or resizes.
+  let width = 0, scale = 1;
+  const layout = () => {
+    const frame = forestFrame();
+    if (frame.width === width) return;
+    width = frame.width;
+    $('forest').setAttribute('viewBox', `0 ${frame.top} ${width} ${590 - frame.top}`);
+    hideTip();
+    $('forest-trees').replaceChildren();
+    const spots = forestSpots(trees.length, width);
+    scale = forestScale(trees.length, width);
+    trees.forEach((tree, i) => plantPine(tree, spots[i], scale, { mine: tree.slug === mySlug, width }));
+  };
+  layout();
+  let pending = 0;
+  addEventListener('resize', () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(layout);
+  });
 
   // A tree planted while someone is looking grows in on the spot.
   db.channel('forest')
@@ -963,7 +1026,7 @@ async function forestView() {
       if (row.in_forest === false) return;
       const tree = { slug: row.slug, owner_name: row.owner_name, wishes: 0 };
       trees.push(tree);
-      plantPine(tree, forestSpots(trees.length)[trees.length - 1], scale, { grow: true });
+      plantPine(tree, forestSpots(trees.length, width)[trees.length - 1], scale, { grow: true, width });
     })
     .subscribe();
 }

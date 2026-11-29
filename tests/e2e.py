@@ -357,6 +357,35 @@ with sync_playwright() as p:
     shot(page, "forest-mine-desktop")
     done(page, "your own tree glows in the forest")
 
+    # Phone: every tree fits on screen; first tap names a tree, second tap opens it; rotating re-lays it out
+    fake = Fake(wishes=3)
+    page = open_page(browser, fake, query="?view=forest", has_touch=True, is_mobile=True)
+    expect(page.locator("#forest-trees .pine")).to_have_count(41)
+    vb = [float(v) for v in page.get_attribute("#forest", "viewBox").split()]
+    assert vb[2] < 1000, vb
+    svg = page.locator("#forest").bounding_box()
+    for i in range(41):
+        box = page.locator("#forest-trees .pine g").nth(i).bounding_box()
+        assert svg["x"] - 1 <= box["x"] and box["x"] + box["width"] <= svg["x"] + svg["width"] + 1, (i, box)
+    pine = page.locator("#forest-trees .pine").nth(5)
+    slug = pine.get_attribute("data-slug")
+    pine.locator("g").tap()
+    expect(page.locator("#forest-tip")).to_be_visible()
+    assert "view=forest" in page.url
+    page.tap("#forest-title")
+    expect(page.locator("#forest-tip")).to_be_hidden()
+    page.set_viewport_size({"width": 844, "height": 390})
+    page.wait_for_timeout(200)
+    assert float(page.get_attribute("#forest", "viewBox").split()[2]) > 1000
+    expect(page.locator("#forest-trees .pine")).to_have_count(41)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(200)
+    pine = page.locator(f"#forest-trees .pine[data-slug='{slug}']")
+    pine.locator("g").tap()
+    pine.locator("g").tap()
+    page.wait_for_url(f"**t={slug}&from=forest")
+    done(page, "forest on a phone: all trees in view, tap to name, tap again to open")
+
     # Shipped config with the forest switched off: no way in from the page, no strangers' switch
     fake = Fake(wishes=4, opens_in=-60)
     page = open_page(browser, fake, signed_in=True, forest=False)

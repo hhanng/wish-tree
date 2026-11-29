@@ -383,9 +383,9 @@ body:has(#view-forest:not([hidden])) main {
   height: 100%;
   max-height: calc(100dvh - 170px);
 }
-.pine { cursor: pointer; outline: none; }
+.pine { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .pine g { transition: transform 0.25s ease, filter 0.25s ease; transform-box: fill-box; transform-origin: 50% 100%; }
-.pine:hover g, .pine:focus-visible g { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(236, 189, 98, 0.7)); opacity: 1; }
+.pine:hover g, .pine:focus-visible g, .pine.picked g { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(236, 189, 98, 0.7)); opacity: 1; }
 .pine-star { filter: drop-shadow(0 0 3px rgba(236, 189, 98, 0.8)); }
 .forest-tip {
   position: absolute; transform: translate(-50%, calc(-100% - 8px)); pointer-events: none; margin: 0;
@@ -432,3 +432,20 @@ body:has(#view-forest:not([hidden])) main {
 .switch + .hint { margin: 2px 0 0; }
 @media (prefers-reduced-motion: reduce) { .pine.mine g { animation: none; } }
 .mine-label { font: italic 600 30px var(--serif); fill: var(--gold); text-anchor: middle; paint-order: stroke; stroke: rgba(11, 17, 48, 0.85); stroke-width: 6px; }
+
+/* ---------- forest on small screens ---------- */
+
+@media (max-width: 560px) {
+  #view-forest .tree-head { padding-top: 4px; }
+  #view-forest .tree-head h1 { font-size: clamp(2rem, 9.5vw, 2.6rem); margin-bottom: 6px; }
+  .forest-tip { white-space: normal; max-width: min(240px, 80vw); }
+}
+@media (max-height: 500px) {
+  /* phone on its side: give the hills the room */
+  body:has(#view-forest:not([hidden])) .topbar { padding-top: 4px; }
+  #view-forest .tree-head { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 0; }
+  #view-forest .tree-head .kicker { display: none; }
+  #view-forest .tree-head h1 { font-size: 1.7rem; margin: 0; }
+  body:has(#view-forest:not([hidden])) .legal { padding-top: 4px; }
+  #forest { max-height: none; }
+}

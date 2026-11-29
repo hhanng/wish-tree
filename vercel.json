@@ -1,5 +1,5 @@
 {
-  "rewrites": [
-    { "source": "/", "has": [{ "type": "query", "key": "t" }], "destination": "/api/page" }
+  "routes": [
+    { "src": "/", "has": [{ "type": "query", "key": "t" }], "dest": "/api/page" }
   ]
 }

@@ -240,10 +240,17 @@ body:has(dialog[open]) { overflow: hidden; }
 
   /* The tree's viewBox is 740x990, so width = height x 0.747 keeps it whole. */
   .tree-wrap {
-    grid-area: 2 / 1 / 9 / 2;
+    grid-area: 2 / 1 / 8 / 2;
     align-self: center;
     margin: 0;
     width: min(500px, calc((100vh - 250px) * 0.747));
+  }
+
+  #circles {
+    grid-area: 8 / 1 / 9 / 2;
+    align-self: start;
+    justify-self: center;
+    margin-top: 10px;
   }
 
   .tree-head { grid-area: 3 / 2 / 4 / 3; text-align: left; padding-top: 0; }
@@ -315,18 +322,50 @@ body:has(#view-forest:not([hidden])) main {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 #view-forest .tree-head {
   flex: none;
   text-align: center;
-  padding: 4px 0 6px;
+  padding: 0;
+  margin: 0;
 }
-#view-forest .tree-head .kicker { margin: 0 0 2px; }
-#view-forest .tree-head h1 { font-size: clamp(1.8rem, 4.5vw, 2.7rem); margin: 0 0 4px; }
-.forest-count { font: 600 1.25rem var(--serif); color: var(--gold); margin: 0; }
+#view-forest .tree-head .kicker {
+  font: 600 0.78rem var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.9;
+  margin: 0 0 4px;
+}
+#view-forest .tree-head h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 600;
+  color: var(--snow);
+  line-height: 1.1;
+  margin: 0 0 8px;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
+}
+.forest-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 0.84rem var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  background: rgba(236, 189, 98, 0.1);
+  border: 1px solid rgba(236, 189, 98, 0.28);
+  border-radius: 999px;
+  padding: 4px 14px;
+  margin: 0 auto;
+}
 
 .forest-wrap {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   display: flex;
   align-items: center;
@@ -339,8 +378,8 @@ body:has(#view-forest:not([hidden])) main {
   display: block;
   width: 100%;
   height: auto;
-  max-width: min(100%, calc((100dvh - 170px) * 2));
-  max-height: calc(100dvh - 170px);
+  max-width: min(100%, calc((100dvh - 200px) * 2));
+  max-height: calc(100dvh - 200px);
   aspect-ratio: 1000 / 500;
 }
 .pine { cursor: pointer; outline: none; }
@@ -355,7 +394,20 @@ body:has(#view-forest:not([hidden])) main {
 .forest-tip b { display: block; color: var(--snow); font: 600 1rem var(--serif); }
 @media (prefers-reduced-motion: reduce) { .pine g { transition: none; } }
 .field-group { display: flex; flex-direction: column; }
-.circles { padding-bottom: 0; }
+.circles {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px 0;
+  margin: 0 auto;
+}
+.circles .tab {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 14px;
+  font: 500 0.8rem var(--sans);
+  border-radius: 999px;
+}
 
 /* ---------- photo / video on a wish ---------- */
 

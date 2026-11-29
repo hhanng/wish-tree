@@ -960,14 +960,28 @@ function plantPine(tree, spot, scale, { grow = false, mine = false, width = 1000
   const before = [...group.children].find((c) => Number(c.dataset.y) > spot.y);
   group.insertBefore(el, before || null);
   if (mine) {
-    const box = el.getBBox();
-    const size = Math.round(30 * Math.max(0.55, Math.min(1, Math.sqrt(width / 1000))));
+    // Glow with an SVG filter and a halo instead of CSS filter: phones' Safari ignores CSS filters inside SVG.
+    const inner = el.querySelector('g');
+    inner.setAttribute('filter', 'url(#mine-glow)');
+    const box = inner.getBBox();
+    const halo = document.createElementNS(SVG_NS, 'ellipse');
+    halo.setAttribute('cx', (box.x + box.width / 2).toFixed(1));
+    halo.setAttribute('cy', (box.y + box.height * 0.55).toFixed(1));
+    halo.setAttribute('rx', (box.width * 1.25).toFixed(1));
+    halo.setAttribute('ry', (box.height * 0.95).toFixed(1));
+    halo.setAttribute('fill', 'url(#mine-halo)');
+    halo.setAttribute('class', 'mine-halo');
+    el.prepend(halo);
+    // Label size in screen pixels, whatever the scene's width.
+    const unit = width / ($('forest').getBoundingClientRect().width || width);
+    const size = (width >= 1000 ? 14 : 11.5) * unit;
     const label = document.createElementNS(SVG_NS, 'text');
     label.setAttribute('x', (box.x + box.width / 2).toFixed(1));
-    label.setAttribute('y', (box.y - size * 0.4).toFixed(1));
+    label.setAttribute('y', (box.y - size * 0.9).toFixed(1));
     label.setAttribute('class', 'mine-label');
-    label.style.fontSize = `${size}px`;
-    label.textContent = t('forest_you');
+    label.style.fontSize = `${size.toFixed(2)}px`;
+    label.style.letterSpacing = `${(size * 0.18).toFixed(2)}px`;
+    label.textContent = t('forest_you').toUpperCase();
     el.append(label);
     const lb = label.getBBox(), margin = 6; // never cut off at the sides
     if (lb.x < margin) label.setAttribute('x', (box.x + box.width / 2 + margin - lb.x).toFixed(1));

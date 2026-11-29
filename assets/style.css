@@ -356,15 +356,19 @@ body:has(#view-forest:not([hidden])) main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: 500 0.84rem var(--sans);
+  gap: 12px;
+  font: italic 500 1.15rem var(--serif);
   letter-spacing: 0.02em;
   color: var(--gold);
-  background: rgba(236, 189, 98, 0.1);
-  border: 1px solid rgba(236, 189, 98, 0.28);
-  border-radius: 999px;
-  padding: 4px 14px;
   margin: 0 auto;
 }
+.forest-count::before, .forest-count::after {
+  content: '';
+  width: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(236, 189, 98, 0.7));
+}
+.forest-count::after { transform: scaleX(-1); }
 
 .forest-wrap {
   flex: 1 1 auto;
@@ -386,6 +390,7 @@ body:has(#view-forest:not([hidden])) main {
 .pine { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .pine g { transition: transform 0.25s ease, filter 0.25s ease; transform-box: fill-box; transform-origin: 50% 100%; }
 .pine:hover g, .pine:focus-visible g, .pine.picked g { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(236, 189, 98, 0.7)); opacity: 1; }
+.pine.mine:hover g, .pine.mine:focus-visible g, .pine.mine.picked g { filter: url(#mine-glow); }
 .pine-star { filter: drop-shadow(0 0 3px rgba(236, 189, 98, 0.8)); }
 .forest-tip {
   position: absolute; transform: translate(-50%, calc(-100% - 8px)); pointer-events: none; margin: 0;
@@ -420,8 +425,9 @@ body:has(#view-forest:not([hidden])) main {
 
 /* ---------- forest: your own tree, new trees, the listing switch ---------- */
 
-.pine.mine g { opacity: 1; filter: drop-shadow(0 0 10px rgba(236, 189, 98, 0.95)) drop-shadow(0 0 22px rgba(236, 189, 98, 0.55)); animation: glow 2.4s ease-in-out infinite; }
-@keyframes glow { 50% { filter: drop-shadow(0 0 4px rgba(236, 189, 98, 0.6)) drop-shadow(0 0 12px rgba(236, 189, 98, 0.3)); } }
+.pine.mine g { opacity: 1; }
+.mine-halo { pointer-events: none; animation: halo 2.4s ease-in-out infinite; }
+@keyframes halo { 50% { opacity: 0.45; } }
 .pine.grow g { animation: grow 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
 @keyframes grow { from { transform: scale(0, 0.1); opacity: 0; } }
 .switch { display: flex; align-items: center; gap: 12px; margin-top: 18px; cursor: pointer; font-size: 0.95rem; }
@@ -430,8 +436,8 @@ body:has(#view-forest:not([hidden])) main {
 .switch input:checked { background: var(--gold); }
 .switch input:checked::after { transform: translateX(20px); }
 .switch + .hint { margin: 2px 0 0; }
-@media (prefers-reduced-motion: reduce) { .pine.mine g { animation: none; } }
-.mine-label { font: italic 600 30px var(--serif); fill: var(--gold); text-anchor: middle; paint-order: stroke; stroke: rgba(11, 17, 48, 0.85); stroke-width: 6px; }
+@media (prefers-reduced-motion: reduce) { .mine-halo { animation: none; } }
+.mine-label { font-family: var(--sans); font-weight: 600; fill: var(--gold); text-anchor: middle; pointer-events: none; }
 
 /* ---------- forest on small screens ---------- */
 

@@ -2,6 +2,9 @@
 -- Every demo account uses an @wishtree.invalid email and every demo tree a demo-N slug,
 -- so the REMOVE block below deletes exactly these and nothing else.
 
+-- Live forest (Nov 2026): demo-1..15 plus demo-16..25 (Khánh Linh, Hải Đăng, Yến Nhi, Hoàng Long,
+-- Thanh Hằng, Lucas, Emma, Olivia, Phúc An, Chloe), added with the same shape as below.
+
 -- ADD 35 demo trees with sealed wishes --------------------------------------
 with names(n, name) as (values
   (1,'minh anh ˙ᵕ˙'),(2,'linh cutee 🎀'),(3,'bảo ngọc ⋆.˚'),(4,'jas.mine 🍓'),(5,'khoa.mp3 🎧'),

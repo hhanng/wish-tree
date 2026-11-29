@@ -211,6 +211,13 @@
         <svg id="forest" viewBox="0 90 1000 500" preserveAspectRatio="xMidYMax slice" role="group" data-i18n-label="forest_label">
           <defs>
             <linearGradient id="hill-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3566"/><stop offset="1" stop-color="#1a2350"/></linearGradient>
+            <radialGradient id="mine-halo"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset=".45" stop-color="#ecbd62" stop-opacity=".22"/><stop offset="1" stop-color="#ecbd62" stop-opacity="0"/></radialGradient>
+            <filter id="mine-glow" x="-80%" y="-50%" width="260%" height="200%" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/>
+              <feFlood flood-color="#ecbd62"/>
+              <feComposite in2="blur" operator="in" result="glow"/>
+              <feMerge><feMergeNode in="glow"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
             <linearGradient id="hill-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e4f2"/><stop offset="1" stop-color="#b7bcd9"/></linearGradient>
           </defs>
           <path d="M-300 250Q160 200 330 240T660 225T1000 245T1300 240T1650 232T2000 246T2350 236T2700 244T3300 240V590H-300Z" fill="url(#hill-far)" aria-hidden="true"/>
